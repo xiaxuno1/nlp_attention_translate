@@ -15,10 +15,15 @@ from src import config
 
 class Attention(nn.Module):
     def forward(self, decoder_hidden, encoder_output):
-        # 将当前隐藏状态与编码器输出状态点积计算注意力权重
-        attention_scores = torch.bmm(decoder_hidden, encoder_output.transpose(1, 2)) #注意力评分，点积法
+        '''
+        :param decoder_hidden:[batch_size, 1, hidden_size]
+        :param encoder_output:[batch_size, seq_len, hidden_size]
+        '''
+        # 将当前隐藏状态与编码器输出状态点积计算注意力权重，transpose相当于转置[batch_size, hidden_size, seq_len]
+        attention_scores = torch.bmm(decoder_hidden, encoder_output.transpose(1, 2)) #注意力评分，点积法[batch_size, 1, seq_len]
         attention_weights = torch.softmax(attention_scores, dim=-1) #注意力权重
-        return torch.bmm(attention_weights, encoder_output) #根据注意力权重，对编码器个位置进行加权求和
+        #[batch_size, 1, hidden_size]
+        return torch.bmm(attention_weights, encoder_output) #根据注意力权重，对编码器个位置进行加权求和，上下文向量
 
 class TranslationEncoder(nn.Module):
     """
@@ -58,7 +63,7 @@ class TranslationDecoder(nn.Module):
                           hidden_size=config.HIDDEN_SIZE,
                           batch_first=True)
         self.attention = Attention()
-        self.out = nn.Linear(in_features=config.HIDDEN_SIZE,
+        self.out = nn.Linear(in_features=config.HIDDEN_SIZE*2,
                              out_features=vocab_size) # 通过线性层输出下一个token的预测
 
     def forward(self,x,hidden_0,encoder_outputs):
