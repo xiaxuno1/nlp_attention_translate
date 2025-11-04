@@ -20,7 +20,9 @@ class Attention(nn.Module):
         :param encoder_output:[batch_size, seq_len, hidden_size]
         '''
         # 将当前隐藏状态与编码器输出状态点积计算注意力权重，transpose相当于转置[batch_size, hidden_size, seq_len]
-        attention_scores = torch.bmm(decoder_hidden, encoder_output.transpose(1, 2)) #注意力评分，点积法[batch_size, 1, seq_len]
+        attention_scores = torch.bmm(decoder_hidden, encoder_output.transpose(1, 2))
+        #注意力评分，点积法[batch_size, 1, seq_len]，将当前状态（decoder_hidden）
+        # encoder_outputs 给出“源序列的所有信息”（相当于 keys 和 values
         attention_weights = torch.softmax(attention_scores, dim=-1) #注意力权重
         #[batch_size, 1, hidden_size]
         return torch.bmm(attention_weights, encoder_output) #根据注意力权重，对编码器个位置进行加权求和，上下文向量
